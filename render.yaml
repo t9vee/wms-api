@@ -1,0 +1,28 @@
+# Optional Render blueprint. Free web service; database is an external free Neon Postgres
+# (set DATABASE_URL in the Render dashboard). Free instances sleep after ~15 min idle,
+# so the first request after a pause is a cold start of up to a minute.
+services:
+  - type: web
+    name: wms-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py seed_demo
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: EVAL_ADMIN_PASSWORD
+        sync: false
+      - key: EVAL_AUDITOR_PASSWORD
+        sync: false
+      - key: EVAL_TECHNICIAN_PASSWORD
+        sync: false
